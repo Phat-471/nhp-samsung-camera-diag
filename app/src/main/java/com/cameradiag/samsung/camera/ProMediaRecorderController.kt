@@ -40,6 +40,13 @@ enum class ProFlashMode(val labelVi: String) {
     AUTO("Flash: Auto")
 }
 
+enum class ProColorFilter(val labelVi: String) {
+    NATURAL("Tự nhiên"),
+    WARM("Ấm áp"),
+    CINEMA("Điện ảnh"),
+    BW("Đen trắng")
+}
+
 data class ProCameraSettings(
     val manualMode: Boolean = false,
     val evCompensation: Int = 0,
@@ -48,6 +55,8 @@ data class ProCameraSettings(
     val focusDistance: Float = 0f,
     val kelvin: Int = 5200,
     val flashMode: ProFlashMode = ProFlashMode.OFF,
+    val colorFilter: ProColorFilter = ProColorFilter.NATURAL,
+    val oisEnabled: Boolean = true,
     val prefer4kVideo: Boolean = false
 )
 
@@ -259,8 +268,17 @@ class ProMediaRecorderController(private val context: Context) {
             b.set(CaptureRequest.CONTROL_ZOOM_RATIO, desc.targetZoomRatio)
         }
         if (desc.hasOis) {
-            b.set(CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE, CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE_ON)
+            b.set(
+                CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE,
+                if (settings.oisEnabled) CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE_ON else CaptureRequest.LENS_OPTICAL_STABILIZATION_MODE_OFF
+            )
         }
+        val effectMode = when (settings.colorFilter) {
+            ProColorFilter.BW -> CaptureRequest.CONTROL_EFFECT_MODE_MONO
+            ProColorFilter.WARM -> CaptureRequest.CONTROL_EFFECT_MODE_SEPIA
+            else -> CaptureRequest.CONTROL_EFFECT_MODE_OFF
+        }
+        try { b.set(CaptureRequest.CONTROL_EFFECT_MODE, effectMode) } catch (_: Exception) {}
 
         if (settings.manualMode && desc.supportsManualSensor) {
             b.set(CaptureRequest.CONTROL_MODE, CaptureRequest.CONTROL_MODE_AUTO)
