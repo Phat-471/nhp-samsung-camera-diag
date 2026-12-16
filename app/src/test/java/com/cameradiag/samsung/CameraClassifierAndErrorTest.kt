@@ -391,4 +391,22 @@ class CameraClassifierAndErrorTest {
         assertTrue(ranked.any { it.title.contains("IR-cut") })
         assertTrue(ranked.any { it.title.contains("PMIC") })
     }
+
+    @Test
+    fun `diagnoser differentiates intermittent cluster failure with prior pass and gives isolation steps`() {
+        val sweep = mapOf(
+            "2" to CameraTestResult("2", "2", null, "0.6x Siêu rộng", TestStatus.PASS, 1, 1, 0, 20, 80, 3, null, null, null, null, emptyList()),
+            "0" to CameraTestResult("0", "0", null, "Cụm Auto", TestStatus.FAIL, 1, 0, 1, 12, 0, 0, "SESSION_CONFIG_FAILED", "Fail", "Fail", "HAL", emptyList()),
+            "0:5" to CameraTestResult("0:5", "5", "0", "1x Chính", TestStatus.FAIL, 1, 0, 1, 12, 0, 0, "SESSION_CONFIG_FAILED", "Fail", "Fail", "HAL", emptyList())
+        )
+        val labChecksWithPriorPass = mapOf(
+            "0:5" to listOf(
+                HardwareCheckItem(CheckType.AUTOFOCUS, "AF", "AF ổn định 534ms", CheckStatus.PASS)
+            )
+        )
+        val verdict = HardwareVsSoftwareDiagnoser.analyze(emptyList(), sweep, labChecksWithPriorPass, emptyList())
+        assertEquals(FaultCategory.HARDWARE_MODULE, verdict.category)
+        assertTrue(verdict.headline.contains("CHẬP CHỜN CỤM CAMERA SAU"))
+        assertTrue(verdict.recommendedAction.contains("Bước 1") && verdict.recommendedAction.contains("#5"))
+    }
 }

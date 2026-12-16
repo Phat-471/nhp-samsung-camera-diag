@@ -100,7 +100,7 @@ object FaultLocalizationEngine {
                     title = if (hasCluster0) "Cụm Camera Sau #0 từ chối mọi luồng hình" else "Cảm biến không tạo được luồng dữ liệu",
                     location = deadIds,
                     evidence = "Thử độc lập YUV, SurfaceTexture, JPEG đều thất bại${if (workingProbes.isNotBlank()) " (Các ID hoạt động: $workingProbes)" else ""}.",
-                    nextAction = "Kiểm tra & cách ly từng mắt trong cụm (#5 Chính, #6 3x, #7 5x) để tìm mắt làm sập cụm #0."
+                    nextAction = "1) Mở Camera gốc Samsung test 1x/3x/5x để đối chứng; 2) Tháo cách ly lần lượt từng socket mắt (#5 Chính → #6 3x → #7 5x) trên main để tìm mắt chạm kéo sập cụm #0; 3) Kiểm tra đường áp 2.8V AVDD / 1.2V DVDD nếu tháo hết vẫn lỗi."
                 )
             )
         } else if (partialProbes.isNotEmpty()) {

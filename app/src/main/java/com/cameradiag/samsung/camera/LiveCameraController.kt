@@ -375,7 +375,12 @@ class LiveCameraController(context: Context) {
                     configureLiveSession(camera, previewSurface, null, physicalSubId, true, cHandler, fpsTask, captureCb, onError)
                 } else {
                     stopLivePreview()
-                    mainHandler.post { onError(CameraErrorMapper.sessionConfigFailed("onConfigureFailed")) }
+                    val msg = if (physicalSubId != null && useZoomFallback) {
+                        "HAL từ chối cả mở trực tiếp ID #$physicalSubId lẫn cụm fallback #${camera.id} (nghi lỗi phần cứng cụm sau hoặc chạm socket)"
+                    } else {
+                        "onConfigureFailed"
+                    }
+                    mainHandler.post { onError(CameraErrorMapper.sessionConfigFailed(msg)) }
                 }
             }
         }

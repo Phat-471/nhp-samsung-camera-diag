@@ -140,13 +140,36 @@ object HardwareVsSoftwareDiagnoser {
             val workingNames = sweepResults.values
                 .filter { it.status == TestStatus.PASS }
                 .joinToString(", ") { "${it.displayLabel} (#${it.cameraId})" }
+            val workingSubCams = sweepResults.values.filter { it.physicalParentId == "0" && it.status == TestStatus.PASS }
             val failedNames = hwFailedCams.joinToString(", ") { "#${it.cameraId}" }
+            val hasPriorPassOnSub = subCamsFailed.any { failed ->
+                failed.successCount > 0 || labChecks[failed.uniqueKey]?.any { it.status == CheckStatus.PASS } == true
+            }
+
+            val (headline, explanation, action) = when {
+                hasPriorPassOnSub -> Triple(
+                    "LỖI CHẬP CHỜN CỤM CAMERA SAU (#0)",
+                    "Các mắt cụm sau ($failedNames) từng hoạt động bình thường rồi đột ngột lỗi tạo luồng (SESSION_CONFIG_FAILED), trong khi ${workingNames.ifBlank { "các cam khác" }} vẫn chạy. Đây là dấu hiệu điển hình của lỏng socket FPC, đứt ngầm cáp hoặc sụt áp/chạm nhẹ 1 mắt trong cụm khi nóng/rung — KHÔNG phải lỗi do app.",
+                    "Bước 1: Mở Camera gốc Samsung chuyển 1x/3x/5x xem có bị đen/văng không.\nBước 2: Tháo máy kiểm tra & vệ sinh/cách ly từng socket #5 (1x), #6 (3x), #7 (5x) để tìm đúng mắt gây rớt cụm #0.\nBước 3: Đo áp 2.8V AVDD / 1.2V DVDD tại chân socket cụm sau nếu tháo hết vẫn lỗi."
+                )
+                workingSubCams.isEmpty() -> Triple(
+                    "LỖI PHẦN CỨNG / HAL CỤM CAMERA SAU (#0)",
+                    "Cụm logical #0 và các ống kính bên trong ($failedNames) đều mở được ID nhưng HAL từ chối tạo luồng hình (SESSION_CONFIG_FAILED), trong khi các camera độc lập khác (${workingNames.ifBlank { "Không có" }}) vẫn bình thường. Nguyên nhân thường do 1 mắt trong cụm (đặc biệt cam chính #5 hoặc Tele #6/#7) bị chạm/lỗi cảm biến kéo sập cả cụm #0, hoặc đứt đường nguồn/I2C chung.",
+                    "Bước 1: Kiểm tra Camera gốc Samsung ở 1x/3x/5x (nếu Camera gốc vẫn chụp bình thường thì chỉ là tương thích HAL; nếu Camera gốc cũng đen/lỗi thì chắc chắn hỏng phần cứng).\nBước 2: Tháo cách ly lần lượt từng mắt #5 (Chính) → #6 (3x) → #7 (5x) trên main để tìm mắt chạm.\nBước 3: Nếu tháo từng mắt vẫn không lên, kiểm tra IC nguồn PMIC & đường I2C cụm cam sau."
+                )
+                else -> Triple(
+                    "LỖI RIÊNG MẮT CAMERA TRONG CỤM CAMERA SAU (${subCamsFailed.joinToString { "#${it.cameraId}" }})",
+                    "Chỉ ${subCamsFailed.joinToString { it.displayLabel }} lỗi tạo luồng cùng #0, còn ${workingSubCams.joinToString { it.displayLabel }} vẫn hoạt động. Lỗi khu trú tại module hoặc socket của đúng mắt bị fail.",
+                    "Bước 1: Vệ sinh & gắn lại socket riêng của ${subCamsFailed.joinToString { "#${it.cameraId}" }}.\nBước 2: Thay thử module mắt cam này nếu vệ sinh socket không hết."
+                )
+            }
+
             return DiagnosticVerdict(
                 category = FaultCategory.HARDWARE_MODULE,
-                headline = "LỖI PHẦN CỨNG / HAL CỤM CAMERA SAU (#0)",
+                headline = headline,
                 faultLocation = "Cụm sau ($failedNames) lỗi tạo luồng; Các cam còn lại OK: ${workingNames.ifBlank { "Không có" }}",
-                explanation = "Cụm logical #0 và các ống kính bên trong ($failedNames) đều mở được ID nhưng HAL từ chối tạo luồng hình (SESSION_CONFIG_FAILED), trong khi các camera độc lập khác vẫn bình thường. Nguyên nhân thường do 1 mắt trong cụm (đặc biệt cam chính #5 hoặc Tele #6/#7) bị lỗi cảm biến/lỏng cáp làm cả cụm #0 không khởi tạo được, hoặc lỗi cấu hình HAL/firmware.",
-                recommendedAction = "Kiểm tra xem app Camera gốc Samsung có mở được 1x/3x/5x không; nếu app gốc cũng lỗi thì cần kiểm tra & cách ly từng socket mắt #5 (Chính), #6 (3x), #7 (5x) trên main."
+                explanation = explanation,
+                recommendedAction = action
             )
         }
 
