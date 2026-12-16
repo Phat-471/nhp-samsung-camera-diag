@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="bg_canvas">#F4F7FB</color>
+    <color name="bg_surface">#FFFFFF</color>
+    <color name="bg_surface_alt">#EFF4FA</color>
+    <color name="border_subtle">#E2E8F0</color>
+
+    <color name="text_primary">#111827</color>
+    <color name="text_secondary">#6B7280</color>
+    <color name="text_on_accent">#FFFFFF</color>
+
+    <!-- Harmonized with NHP Sapphire/Metallic Blue Logo -->
+    <color name="brand_primary">#0284C7</color>
+    <color name="brand_primary_soft">#E0F2FE</color>
+    <color name="brand_primary_dark">#0369A1</color>
+    <color name="brand_cta">#EA580C</color>
+
+    <color name="viewfinder_bg">#000000</color>
+    <color name="hud_pill_bg">#B8000000</color>
+    <color name="hud_error_bg">#CC7F1D1D</color>
+
+    <color name="status_pass_text">#15803D</color>
+    <color name="status_pass_bg">#DCFCE7</color>
+    <color name="status_warn_text">#B45309</color>
+    <color name="status_warn_bg">#FEF3C7</color>
+    <color name="status_fail_text">#B91C1C</color>
+    <color name="status_fail_bg">#FEE2E2</color>
+    <color name="status_run_text">#0369A1</color>
+    <color name="status_run_bg">#E0F2FE</color>
+    <color name="status_live_text">#047857</color>
+    <color name="status_live_bg">#D1FAE5</color>
+    <color name="status_idle_text">#4B5563</color>
+    <color name="status_idle_bg">#E5E7EB</color>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NHP CameraDiag</string>
+    <string name="subtitle_header">Chẩn đoán phần cứng &amp; thông số ống kính</string>
+    <string name="btn_test_all_once">Test tất cả (1x)</string>
+    <string name="btn_stress_all">Test chập chờn (5x)</string>
+    <string name="btn_stop">Dừng</string>
+    <string name="btn_copy_report">Báo cáo</string>
+    <string name="btn_logs">Nhật ký</string>
+    <string name="btn_refresh">Quét lại</string>
+    <string name="btn_grant_permission">Cấp quyền Camera</string>
+    <string name="permission_needed">Ứng dụng cần quyền Camera để quét thông số và bật trực tiếp từng ống kính trên điện thoại.</string>
+</resources>
